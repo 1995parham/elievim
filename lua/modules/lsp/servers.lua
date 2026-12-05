@@ -183,32 +183,32 @@ end
 
 ---@return vim.lsp.Config
 function servers.docker_compose_language_service()
-  local util = require('lspconfig.util')
-
   return {
-    root_dir = function(fname)
-      -- docker-compose-language-service runs on every yaml file and trying to format and lint
-      -- them. I cannot find a way for preventing it to run so I force it to run on workspace mode
-      -- by disabling the single_file_support and then send nil when we are in the helm directory.
-      if util.root_pattern('Chart.yaml')(fname) then
-        return nil
+    -- docker-compose-language-service runs on every yaml file and tries to format and lint it,
+    -- so start it only inside a compose project and never inside a helm chart.
+    root_dir = function(bufnr, on_dir)
+      if vim.fs.root(bufnr, 'Chart.yaml') then
+        return
       end
 
-      return util.root_pattern('docker-compose.yml', 'docker-compose.yaml', '.git')(fname)
+      local root = vim.fs.root(bufnr, { 'docker-compose.yml', 'docker-compose.yaml', '.git' })
+      if root then
+        on_dir(root)
+      end
     end,
-    single_file_support = false,
   }
 end
 
 ---@return vim.lsp.Config
 function servers.helm_ls()
-  local util = require('lspconfig.util')
-
   return {
     filetypes = { 'helm' },
     cmd = { 'helm_ls', 'serve' },
-    root_dir = function(fname)
-      return util.root_pattern('Chart.yaml')(fname)
+    root_dir = function(bufnr, on_dir)
+      local root = vim.fs.root(bufnr, 'Chart.yaml')
+      if root then
+        on_dir(root)
+      end
     end,
   }
 end
