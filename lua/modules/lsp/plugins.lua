@@ -50,6 +50,18 @@ return {
     lazy = false,
   },
 
+  -- LuaLS setup for the Neovim API: loads only the libraries that a file requires
+  {
+    'folke/lazydev.nvim',
+    ft = 'lua',
+    opts = {
+      library = {
+        -- load the luv types when the `vim.uv` word is found
+        { path = '${3rd}/luv/library', words = { 'vim%.uv' } },
+      },
+    },
+  },
+
   -- Set of preconfigured snippets for different languages.
   -- https://github.com/rafamadriz/friendly-snippets/wiki
   { 'rafamadriz/friendly-snippets' },

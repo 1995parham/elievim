@@ -460,8 +460,14 @@ function config.cmp()
     -- Default list of enabled providers defined so that you can extend it
     -- elsewhere in your config, without redefining it, due to `opts_extend`
     sources = {
-      default = { 'lsp', 'path', 'snippets', 'buffer' },
+      default = { 'lazydev', 'lsp', 'path', 'snippets', 'buffer' },
       providers = {
+        lazydev = {
+          name = 'LazyDev',
+          module = 'lazydev.integrations.blink',
+          -- lazydev completions come first in lua files
+          score_offset = 100,
+        },
         snippets = {
           opts = {
             search_paths = { vim.fn.stdpath('config') .. '/snippets' },
