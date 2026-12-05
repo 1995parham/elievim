@@ -11,10 +11,7 @@ return {
     'nvimdev/dashboard-nvim',
     event = 'VimEnter',
     config = conf.dashboard,
-    dependencies = {
-      'vim-fugitive',
-      'nvim-tree/nvim-web-devicons',
-    },
+    dependencies = { 'nvim-tree/nvim-web-devicons' },
   },
 
   {

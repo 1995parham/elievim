@@ -17,30 +17,23 @@ function config.dashboard()
 
   local cwd = vim.fn.getcwd()
   local username = (os.getenv('USER') or '')
-  local status, lsputil = pcall(require, 'lspconfig.util')
-  if status then
-    local root = lsputil.root_pattern('.git')(cwd)
-    if root ~= nil then
-      local ok_name, name = pcall(vim.api.nvim_exec2, 'Git config user.name', { output = true })
-      local ok_email, email = pcall(vim.api.nvim_exec2, 'Git config user.email', { output = true })
-      if ok_name and ok_email then
-        username = string.format('%s <%s>', name.output, email.output)
-        cwd = root
-      end
+  local root = vim.fs.root(cwd, '.git')
+  if root then
+    local git_config = function(key)
+      local out = vim.system({ 'git', 'config', key }, { cwd = root, text = true }):wait()
+      return out.code == 0 and vim.trim(out.stdout) or nil
+    end
+    local name, email = git_config('user.name'), git_config('user.email')
+    if name and email then
+      username = string.format('%s <%s>', name, email)
+      cwd = root
     end
   end
 
-  cwd = cwd:gsub(os.getenv('HOME') or '', ' ')
+  cwd = cwd:gsub(vim.pesc(vim.env.HOME or ''), ' ')
 
-  local tehran_date = ''
-  if vim['system'] ~= nil then
-    tehran_date = vim
-      .system({ 'date' }, {
-        env = { TZ = 'Asia/Tehran' },
-      })
-      :wait().stdout
-      :gsub('[\n]', '')
-  end
+  local tehran_date =
+    vim.trim(vim.system({ 'date' }, { env = { TZ = 'Asia/Tehran' }, text = true }):wait().stdout or '')
 
   local header = {
     '',
@@ -161,20 +154,11 @@ function config.lualine()
   }
 
   local lsp_info = function()
-    local clients = vim.lsp.get_clients()
-    if next(clients) == nil then
-      return 'no lsp'
-    end
+    local names = vim.tbl_map(function(client)
+      return client.name
+    end, vim.lsp.get_clients({ bufnr = 0 }))
 
-    local msg = ''
-    for _, client in ipairs(clients) do
-      local filetypes = client.config.filetypes
-      if filetypes and vim.fn.index(filetypes, vim.bo.filetype) ~= -1 then
-        msg = string.format('%s %s', msg, client.name)
-      end
-    end
-
-    return msg
+    return #names > 0 and table.concat(names, ' ') or 'no lsp'
   end
 
   require('lualine').setup({
@@ -259,11 +243,8 @@ function config.lualine()
           -- it can also be a function that returns
           -- the value of `max_length` dynamically.
           filetype_names = {
-            TelescopePrompt = 'Telescope',
             dashboard = 'Dashboard',
-            packer = 'Packer',
             fzf = 'FZF',
-            alpha = 'Alpha',
           }, -- Shows specific buffer name for that filetype ( { `filetype` = `buffer_name`, ... } )
 
           -- Automatically updates active buffer color to match color of other components (will be overidden if buffers_color is set)
@@ -301,24 +282,21 @@ function config.tterm()
     end,
   })
 
+  local term_hl = {
+    Normal = { guibg = '#1f1f1f' },
+    NormalFloat = { guibg = '#1f1f1f' },
+  }
+
   require('toggleterm').setup({
     insert_mappings = true,
-    highlights = {
-      Normal = {
-        guibg = '#1f1f1f',
-      },
-      Insert = {
-        guibg = '#1f1f1f',
-      },
-      NormalFloat = {
-        guibg = '#1f1f1f',
-      },
-      winbar = {
-        enabled = true,
-        name_formatter = function(term) --  term: Terminal
-          return term.name
-        end,
-      },
+    highlights = vim.tbl_extend('force', term_hl, {
+      Insert = { guibg = '#1f1f1f' },
+    }),
+    winbar = {
+      enabled = true,
+      name_formatter = function(term) --  term: Terminal
+        return term.name
+      end,
     },
   })
 
@@ -329,12 +307,7 @@ function config.tterm()
     hidden = true,
     direction = 'float',
     close_on_exit = true,
-    Normal = {
-      guibg = '#1f1f1f',
-    },
-    NormalFloat = {
-      guibg = '#1f1f1f',
-    },
+    highlights = term_hl,
     cmd = 'lazydocker',
   })
 
@@ -343,12 +316,7 @@ function config.tterm()
     direction = 'vertical',
     dir = 'git_dir',
     close_on_exit = true,
-    Normal = {
-      guibg = '#1f1f1f',
-    },
-    NormalFloat = {
-      guibg = '#1f1f1f',
-    },
+    highlights = term_hl,
     cmd = 'ipython',
   })
 
@@ -357,12 +325,7 @@ function config.tterm()
     dir = 'git_dir',
     direction = 'vertical',
     close_on_exit = true,
-    Normal = {
-      guibg = '#1f1f1f',
-    },
-    NormalFloat = {
-      guibg = '#1f1f1f',
-    },
+    highlights = term_hl,
     cmd = 'python manage.py shell_plus',
   })
 
@@ -372,12 +335,7 @@ function config.tterm()
     dir = 'git_dir',
     close_on_exit = true,
     cmd = 'git log --pretty=oneline -10 --no-merges',
-    Normal = {
-      guibg = '#1f1f1f',
-    },
-    NormalFloat = {
-      guibg = '#1f1f1f',
-    },
+    highlights = term_hl,
     float_opts = {
       border = 'double',
       width = 200,
