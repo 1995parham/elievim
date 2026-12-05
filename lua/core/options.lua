@@ -1,137 +1,95 @@
--- author: glepnr https://github.com/glepnir
--- date: 2022-07-02
--- License: MIT
-local cache_dir = os.getenv('HOME') .. '/.cache/nvim/'
+-- Only values that differ from the Neovim defaults live here (see `:h vim-differences`).
+local cache_dir = vim.fn.expand('~/.cache/nvim/')
 
-vim.opt.termguicolors = true
+-- Neovim detects true colour itself, but the detection can fail through ssh and tmux.
+vim.o.termguicolors = true
+
 -- enable mouse support in normal and visual mode.
-vim.opt.mouse = 'nv'
-vim.opt.errorbells = true
-vim.opt.visualbell = true
-vim.opt.hidden = true
-vim.opt.fileformats = 'unix,mac,dos'
-vim.opt.magic = true
-vim.opt.virtualedit = 'block'
-vim.opt.encoding = 'utf-8'
-vim.opt.viewoptions = 'folds,cursor,curdir,slash,unix'
-vim.opt.sessionoptions = 'curdir,help,tabpages,winsize'
-vim.opt.clipboard = 'unnamedplus'
-vim.opt.wildignorecase = true
-vim.opt.wildignore = (
-  '.git,.hg,.svn,*.pyc,*.o,*.out,*.jpg,*.jpeg,*.png,*.gif,*.zip'
+vim.o.mouse = 'nv'
+vim.o.errorbells = true
+vim.o.visualbell = true
+vim.o.fileformats = 'unix,mac,dos'
+vim.o.virtualedit = 'block'
+vim.o.viewoptions = 'folds,cursor,curdir,slash,unix'
+vim.o.sessionoptions = 'curdir,help,tabpages,winsize'
+vim.o.clipboard = 'unnamedplus'
+vim.o.wildignorecase = true
+vim.o.wildignore = '.git,.hg,.svn,*.pyc,*.o,*.out,*.jpg,*.jpeg,*.png,*.gif,*.zip'
   .. ',**/tmp/**,*.DS_Store,**/node_modules/**,**/bower_modules/**'
-)
-vim.opt.backup = false
-vim.opt.writebackup = false
-vim.opt.swapfile = false
--- No need to set directory since swapfile is disabled
--- vim.opt.directory = cache_dir .. 'swap/'
-vim.opt.undodir = cache_dir .. 'undo/'
-vim.opt.backupdir = cache_dir .. 'backup/'
-vim.opt.viewdir = cache_dir .. 'view/'
-vim.opt.spellfile = cache_dir .. 'spell/en.utf-8.add'
-vim.opt.history = 2000
--- if you exit Vim and later start it again, you would normally lose a lot of
--- information.  the ShaDa file can be used to remember that information, which
--- enables you to continue where you left off.
-vim.opt.shada = "!,'300,<50,@100,s10,h"
-vim.opt.backupskip = '/tmp/*,$TMPDIR/*,$TMP/*,$TEMP/*,*/shm/*,/private/var/*,.vault.vim'
-vim.opt.smarttab = true
-vim.opt.shiftround = true
-vim.opt.timeout = true
-vim.opt.ttimeout = true
-vim.opt.timeoutlen = 500
-vim.opt.ttimeoutlen = 10
-vim.opt.updatetime = 250
-vim.opt.redrawtime = 1500
-vim.opt.ignorecase = true
-vim.opt.smartcase = true
-vim.opt.infercase = true
-vim.opt.incsearch = true
-vim.opt.wrapscan = true
-vim.opt.complete = '.,w,b,k'
--- When nonempty, shows the effects of |:substitute|, |:smagic|,
--- :snomagic| and user commands with the |:command-preview| flag as you
--- type.
-vim.opt.inccommand = 'nosplit'
-vim.opt.grepformat = '%f:%l:%c:%m'
-vim.opt.grepprg = 'rg --hidden --vimgrep --smart-case --'
-vim.opt.breakat = [[\ \	;:,!?]]
-vim.opt.startofline = false
-vim.opt.whichwrap = 'h,l,<,>,[,],~'
-vim.opt.splitbelow = true
-vim.opt.splitright = true
-vim.opt.switchbuf = 'useopen'
-vim.opt.backspace = 'indent,eol,start'
+
+vim.o.writebackup = false
+vim.o.swapfile = false
+vim.o.undofile = true
+vim.o.undodir = cache_dir .. 'undo/'
+vim.o.viewdir = cache_dir .. 'view/'
+vim.o.spellfile = cache_dir .. 'spell/en.utf-8.add'
+vim.o.shada = "!,'300,<50,@100,s10,h"
+
+vim.o.timeoutlen = 500
+vim.o.ttimeoutlen = 10
+vim.o.updatetime = 250
+vim.o.redrawtime = 1500
+
+vim.o.ignorecase = true
+vim.o.smartcase = true
+vim.o.infercase = true
+vim.o.complete = '.,w,b,k'
+vim.o.completeopt = 'menu,menuone,noselect'
+vim.o.grepformat = '%f:%l:%c:%m'
+vim.o.grepprg = 'rg --hidden --vimgrep --smart-case --'
+
+vim.o.whichwrap = 'h,l,<,>,[,],~'
+vim.o.splitbelow = true
+vim.o.splitright = true
+vim.o.switchbuf = 'useopen'
+vim.o.jumpoptions = 'stack'
+-- keep the 0.12 defaults (linematch, inline:char, ...) and add ours on top.
 vim.opt.diffopt:append({ 'iwhite', 'algorithm:patience' })
-vim.opt.completeopt = 'menu,menuone,noselect'
-vim.opt.jumpoptions = 'stack'
-vim.opt.showmode = false
-vim.opt.shortmess = 'aoOTIcF'
-vim.opt.scrolloff = 2
-vim.opt.sidescrolloff = 5
-vim.opt.foldlevelstart = 99
-vim.opt.ruler = false
-vim.opt.list = true
-vim.opt.listchars = 'tab:  ,nbsp:+,trail:·,extends:→,precedes:←'
-vim.opt.showtabline = 2
-vim.opt.winwidth = 30
-vim.opt.winminwidth = 10
-vim.opt.pumheight = 15
-vim.opt.helpheight = 12
-vim.opt.previewheight = 12
-vim.opt.showcmd = false
-vim.opt.cmdheight = 1
-vim.opt.cmdwinheight = 5
-vim.opt.equalalways = false
-vim.opt.laststatus = 3
-vim.opt.display = 'lastline'
-vim.opt.showbreak = '↳  '
-vim.opt.pumblend = 10
-vim.opt.winblend = 10
+
+vim.o.showmode = false
+vim.o.showcmd = false
+vim.o.ruler = false
+vim.o.shortmess = 'aoOTIcF'
+vim.o.laststatus = 3
+vim.o.showtabline = 2
+vim.o.scrolloff = 2
+vim.o.sidescrolloff = 5
+vim.o.winwidth = 30
+vim.o.winminwidth = 10
+vim.o.equalalways = false
+vim.o.helpheight = 12
+vim.o.previewheight = 12
+vim.o.cmdwinheight = 5
+vim.o.pumheight = 15
+vim.o.pumblend = 10
+vim.o.winblend = 10
 vim.o.winborder = 'rounded'
 
-vim.opt.undofile = true
-vim.opt.synmaxcol = 2500
-vim.opt.formatoptions = '1jcroql'
-vim.opt.textwidth = 120
-vim.opt.expandtab = true
-vim.opt.autoindent = true
-vim.opt.tabstop = 2
-vim.opt.shiftwidth = 2
-vim.opt.softtabstop = -1
-vim.opt.breakindentopt = 'shift:2,min:20'
-vim.opt.wrap = false
-vim.opt.linebreak = true
-vim.opt.number = true
-vim.opt.colorcolumn = '120'
-vim.opt.signcolumn = 'yes'
--- vim.opt.conceallevel = 2
--- vim.opt.concealcursor = 'niv'
-vim.opt.foldmethod = 'expr'
-vim.opt.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-vim.opt.foldenable = false
-vim.opt.foldtext = ''
+vim.o.list = true
+vim.o.listchars = 'tab:  ,nbsp:+,trail:·,extends:→,precedes:←'
+vim.o.showbreak = '↳  '
+vim.o.breakat = [[\ \	;:,!?]]
+vim.o.breakindentopt = 'shift:2,min:20'
+vim.o.wrap = false
+vim.o.linebreak = true
+vim.o.number = true
+vim.o.signcolumn = 'yes'
+vim.o.colorcolumn = '120'
+vim.o.synmaxcol = 2500
 
-if vim.fn.executable('fish') == 1 then
-  vim.opt.shell = 'fish'
-else
-  vim.opt.shell = 'bash'
-end
+vim.o.formatoptions = '1jcroql'
+vim.o.textwidth = 120
+vim.o.expandtab = true
+vim.o.tabstop = 2
+vim.o.shiftwidth = 2
+vim.o.softtabstop = -1
+vim.o.shiftround = true
 
-if vim.uv.os_uname().sysname == 'Darwin' then
-  vim.g.clipboard = {
-    name = 'macOS-clipboard',
-    copy = {
-      ['+'] = 'pbcopy',
-      ['*'] = 'pbcopy',
-    },
-    paste = {
-      ['+'] = 'pbpaste',
-      ['*'] = 'pbpaste',
-    },
-    cache_enabled = 0,
-  }
-  vim.g.python_host_prog = '/usr/bin/python'
-  vim.g.python3_host_prog = '/usr/local/bin/python3'
-end
+vim.o.foldmethod = 'expr'
+vim.o.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+-- an empty foldtext shows the folded line with its own highlights.
+vim.o.foldtext = ''
+vim.o.foldenable = false
+vim.o.foldlevelstart = 99
+
+vim.o.shell = vim.fn.executable('fish') == 1 and 'fish' or 'bash'
