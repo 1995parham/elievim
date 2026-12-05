@@ -21,22 +21,19 @@ its [GitHub repository](https://github.com/neovim/neovim), or its [releases page
 ```text
 ├── init.lua
 ├── 📂 lua
-│   ├── 📂 core                    heart of elievim which provides api
-│   │   ├── init.lua
-│   │   ├── keymap.lua             keymap api
+│   ├── 📂 core                    heart of elievim
+│   │   ├── init.lua               bootstrap and lazy.nvim setup
 │   │   ├── neovide.lua            neovide-specific configuration
-│   │   └── options.lua            vim options
+│   │   ├── options.lua            vim options that differ from the defaults
+│   │   └── runtime.lua            checks for node, python and tree-sitter
 │   │
 │   ├── 📂 keymap
-│   │   ├── config.lua
-│   │   ├── init.lua
+│   │   ├── init.lua               key mappings
 │   │   └── plugins.lua
 │   │
 │   ├── 📂 commands
 │   │   ├── init.lua
-│   │   ├── go.lua
-│   │   ├── ansible.lua
-│   │   └── graphql.lua
+│   │   └── go.lua
 │   │
 │   └── 📂 modules
 │       ├── 📂 lang
@@ -51,6 +48,7 @@ its [GitHub repository](https://github.com/neovim/neovim), or its [releases page
 │       └── 📂 ui
 │           ├── config.lua
 │           └── plugins.lua
+├── 📂 after/ftdetect             filetype detection (vim.filetype.add)
 └── 📂 snippets                   snippets
     ├── all.lua
     ├── go.lua
@@ -125,72 +123,16 @@ return {
 
 ## How to config key mapping?
 
-In elievim there are some APIs that make it easy to set key mapping.
-All APIs are defined in `core/keymap.lua`.
+Key mappings are in `keymap/init.lua` and use `vim.keymap.set` directly. It is non-recursive by default, so `noremap` is not necessary.
 
 ```lua
--- functions to generate keymap by vim.keymap.set
-keymap.nmap()
-keymap.imap()
-keymap.cmap()
-keymap.vmap()
-keymap.xmap()
-keymap.tmap()
--- generate opts into vim.keymap.set
-keymap.new_opts()
--- function type that work with keymap.new_opts
-keymap.silent()
-keymap.noremap()
-keymap.expr()
-keymap.nowait()
-keymap.remap()
--- just return string with <Cmd> and <CR>
-keymap.cmd()
--- work like cmd but for visual map
-keymap.cu()
+local map = vim.keymap.set
+
+map('n', '<Leader>n', '<Cmd>DashboardNewFile<CR>', { silent = true, desc = 'new file' })
+map({ 'n', 't' }, '<M-0>', '<Cmd>ToggleTermToggleAll<CR>', { desc = 'toggle all terminals at once' })
 ```
 
-Use these APIs to config your key mapping in `keymap` folder. In this folder
-`keymap/init.lua` is necessary but if you have many VIM modes' remap you can config them in `keymap/other-file.lua`
-Then config plugins key mapping in `keymap/init.lua`. The example of API usage is as follows:
-
-```lua
--- generate keymap in normal mode
-nmap {
-  -- dashboard
-  {'<Leader>n', cmd('DashboardNewFile'), opts(noremap, silent)},
-  {'<Leader>ss', cmd('SessionSave'), opts(noremap, silent)},
-  {'<Leader>sl', cmd('SessionLoad'), opts(noremap, silent)},
-  -- nvimtree
-  {'<Leader>pff', cmd('NvimTreeToggle'), opts(noremap, silent)},
-  -- buffers
-  {'<Leader>bn', cmd('bnext'), opts(noremap, silent, 'next buffer')},
-  {'<Leader>bp', cmd('bprevious'), opts(noremap, silent, 'previous buffer')},
-}
-```
-
-`map` for each table, generate a new table that can pass to `vim.keymap.set` as follows:
-
-> `cmd('DashboardNewFile')` just return a string `<cmd>DashboardNewFile<CR>` as RHS.
-> LHS is `<leader>n` and `opts(noremap, silent)` generate options table as follows:
-
-```lua
-{noremap = true, silent = true}
-```
-
-For some vim mode remap and Do not need use `cmd` function because
-you want to have another key mapping not a command as RHS.
-
-```lua
--- window jump
-{"<C-h>",'<C-w>h',opts(noremap)}
-```
-
-Also, you can pass a table not include sub table to `map` like
-
-```lua
-nmap {'key','rhs',opts(noremap,silent)}
-```
+LSP mappings are buffer-local and are in `modules/lsp/on-attach.lua`. Neovim already maps `K`, `grn`, `gra`, `grr`, `gri`, `grt`, `grx` and `gO` (see `:h lsp-defaults`), so map only the keys that differ. Use `:lsp restart` and `:checkhealth vim.lsp` to restart and inspect the language servers.
 
 Use `:h vim.keymap.set` to know more about.
 
