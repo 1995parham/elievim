@@ -84,13 +84,11 @@ function config.nvim_treesitter()
   -- Auto-install all configured parsers (no-op for already installed ones)
   require('nvim-treesitter').install(ensure_installed)
 
-  -- Enable treesitter highlighting and folding for supported filetypes
+  -- Enable treesitter highlighting; 'foldexpr' already points to treesitter in core/options.lua.
   vim.api.nvim_create_autocmd('FileType', {
+    group = vim.api.nvim_create_augroup('treesitter_start', { clear = true }),
     callback = function(args)
-      if pcall(vim.treesitter.start, args.buf) then
-        vim.api.nvim_set_option_value('foldmethod', 'expr', { scope = 'local' })
-        vim.api.nvim_set_option_value('foldexpr', 'v:lua.vim.treesitter.foldexpr()', { scope = 'local' })
-      end
+      pcall(vim.treesitter.start, args.buf)
     end,
   })
 end
