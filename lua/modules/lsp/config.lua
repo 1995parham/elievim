@@ -280,12 +280,8 @@ function config.conform()
     bash = { 'shfmt' },
   }
 
-  -- Add Python formatters only if available
-  if vim.fn.executable('black') == 1 then
-    formatters_by_ft.python = formatters_by_ft.python or {}
-    table.insert(formatters_by_ft.python, 'isort')
-    table.insert(formatters_by_ft.python, 'black')
-  end
+  -- ruff sorts the imports, then formats (mason installs it).
+  formatters_by_ft.python = { 'ruff_organize_imports', 'ruff_format' }
 
   -- Add Node.js-dependent formatters
   if runtime.has_nodejs() then

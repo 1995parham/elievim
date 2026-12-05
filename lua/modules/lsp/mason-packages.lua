@@ -86,21 +86,17 @@ end
 -- end
 
 function packages.python()
+  -- ruff is a standalone binary: the linter (LSP), the formatter and the import sorter.
+  local pkgs = { 'ruff' }
+
   -- basedpyright requires Node.js (it's built with Node.js despite being a Python LSP)
   if runtime.has_nodejs() then
-    return {
-      -- install packages like mypy or pylint locally instead of
-      -- globally so they can search virtualenv.
-      -- 'mypy',
-      -- 'pylint',
-      -- 'isort',
-      -- 'black',
-
-      'basedpyright',
-    }
-  else
-    return {}
+    -- install packages like mypy or pylint locally instead of
+    -- globally so they can search virtualenv.
+    table.insert(pkgs, 'basedpyright')
   end
+
+  return pkgs
 end
 
 function packages.toml()
