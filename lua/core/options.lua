@@ -63,7 +63,7 @@ vim.opt.splitbelow = true
 vim.opt.splitright = true
 vim.opt.switchbuf = 'useopen'
 vim.opt.backspace = 'indent,eol,start'
-vim.opt.diffopt = 'filler,iwhite,internal,algorithm:patience'
+vim.opt.diffopt:append({ 'iwhite', 'algorithm:patience' })
 vim.opt.completeopt = 'menu,menuone,noselect'
 vim.opt.jumpoptions = 'stack'
 vim.opt.showmode = false
