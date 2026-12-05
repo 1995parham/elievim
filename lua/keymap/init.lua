@@ -1,90 +1,77 @@
--- author: glepnr https://github.com/glepnir
--- date: 2022-07-02
--- License: MIT
--- recommend plugins key defines in this file
+-- editor and plugin key mappings. vim.keymap.set is non-recursive by default.
+local map = vim.keymap.set
 
-require('keymap.config')
-local key = require('core.keymap')
-local nmap, tmap = key.nmap, key.tmap
-local silent, noremap = key.silent, key.noremap
-local opts = key.new_opts
-local cmd = key.cmd
+-- space is the leader key, so it does nothing on its own.
+map({ 'n', 'x' }, ' ', '<Nop>')
 
-vim.keymap.del('i', '<Tab>')
+-- blink.cmp owns <Tab> in insert mode.
+pcall(vim.keymap.del, 'i', '<Tab>')
 
--- normal mode key mapping
-nmap({
-  -- dashboard
-  { '<Leader>n', cmd('DashboardNewFile'), opts(noremap, silent) },
-  { '<Leader>ss', cmd('SessionSave'), opts(noremap, silent) },
-  { '<Leader>sl', cmd('SessionLoad'), opts(noremap, silent) },
-  -- nvimtree
-  { '<Leader>pff', cmd('NvimTreeToggle'), opts(noremap, silent) },
-  -- FzfLua
-  { '<Leader>bb', cmd('FzfLua buffers'), opts(noremap, silent, 'buffer browser') },
-  { '<Leader>man', cmd('FzfLua manpages'), opts(noremap, silent) },
-  { '<Leader>fa', cmd('FzfLua live_grep'), opts(noremap, silent) },
-  { '<leader>sf', cmd('FzfLua files'), opts(noremap, silent, '[s]earch [f]iles') },
-  -- buffers
-  { '<Leader>bn', cmd('bnext'), opts(noremap, silent, 'next buffer') },
-  { '<Leader>bp', cmd('bprevious'), opts(noremap, silent, 'previous buffer') },
-  {
-    '<Leader>qq',
-    cmd('%bwipeout! <bar> %bd! <bar> Dashboard'),
-    opts(noremap, silent, 'back to dashboard'),
-  },
-  -- do want to have a Panda in your neovim?
-  {
-    '<leader>dd',
-    function()
-      require('duck').hatch('🐼')
-    end,
-    opts('hatch the [d]uck'),
-  },
-  { '<Leader>dk', require('duck').cook, opts('coo[k] the [d]uck') },
-  -- toggleterm with its friends
-  {
-    '<Leader>ot',
-    cmd('ToggleTerm dir=git_dir direction=horizontal size=35'),
-    opts(silent, 'open/close horizontal terminal'),
-  },
-  {
-    '<Leader>oo',
-    cmd('exe v:count1 . "ToggleTerm dir=git_dir direction=tab"'),
-    opts(silent, 'open/close terminal in a new tab'),
-  },
-  { '<Leader>odo', cmd('LazyDockerToggle'), opts(silent, 'open/close lazydocker') },
-  { '<Leader>oi', cmd('IPythonToggle'), opts(silent, 'open/close ipython') },
-  { '<Leader>odj', cmd('DjangoShellPlusToggle'), opts(silent, 'open/close django shell_plus') },
-  { '<Leader>hc', cmd('GitHistoryToggle'), opts(silent, 'show 5 last commit to help you write your commit message') },
-})
+-- buffers
+map('n', '<Leader>bk', '<Cmd>bdelete<CR>', { silent = true, desc = 'close buffer' })
+map('n', '<Leader>bn', '<Cmd>bnext<CR>', { silent = true, desc = 'next buffer' })
+map('n', '<Leader>bp', '<Cmd>bprevious<CR>', { silent = true, desc = 'previous buffer' })
+map('n', '<Leader>bb', '<Cmd>FzfLua buffers<CR>', { silent = true, desc = 'buffer browser' })
+map('n', '<Leader>qq', '<Cmd>%bwipeout! | Dashboard<CR>', { silent = true, desc = 'back to dashboard' })
 
--- terminal mode key mapping
-tmap({
-  '<ESC>',
-  '<C-\\><C-n>',
-  { silent = true },
-})
+-- tabs
+map('n', '<C-w>n', '<Cmd>tabnext<CR>', { desc = 'next tab' })
+map('n', '<C-w>p', '<Cmd>tabprevious<CR>', { desc = 'previous tab' })
+map('n', '<C-w>c', '<Cmd>tabnew<CR>', { desc = 'new tab' })
 
-for i = 1, 9, 1 do
-  local keymap = {
+-- dashboard
+map('n', '<Leader>n', '<Cmd>DashboardNewFile<CR>', { silent = true, desc = 'new file' })
+map('n', '<Leader>ss', '<Cmd>SessionSave<CR>', { silent = true, desc = 'save session' })
+map('n', '<Leader>sl', '<Cmd>SessionLoad<CR>', { silent = true, desc = 'load session' })
+
+-- nvim-tree
+map('n', '<Leader>pff', '<Cmd>NvimTreeToggle<CR>', { silent = true, desc = 'file tree' })
+
+-- fzf-lua
+map('n', '<Leader>man', '<Cmd>FzfLua manpages<CR>', { silent = true, desc = 'man pages' })
+map('n', '<Leader>fa', '<Cmd>FzfLua live_grep<CR>', { silent = true, desc = 'live grep' })
+map('n', '<Leader>sf', '<Cmd>FzfLua files<CR>', { silent = true, desc = '[s]earch [f]iles' })
+map('n', '<Leader>fu', vim.lsp.buf.references, { desc = '[f]ind [u]sage' })
+
+-- do want to have a Panda in your neovim?
+map('n', '<Leader>dd', function()
+  require('duck').hatch('🐼')
+end, { desc = 'hatch the [d]uck' })
+map('n', '<Leader>dk', function()
+  require('duck').cook()
+end, { desc = 'coo[k] the [d]uck' })
+
+-- toggleterm with its friends
+map(
+  'n',
+  '<Leader>ot',
+  '<Cmd>ToggleTerm dir=git_dir direction=horizontal size=35<CR>',
+  { silent = true, desc = 'open/close horizontal terminal' }
+)
+map(
+  'n',
+  '<Leader>oo',
+  '<Cmd>exe v:count1 . "ToggleTerm dir=git_dir direction=tab"<CR>',
+  { silent = true, desc = 'open/close terminal in a new tab' }
+)
+map('n', '<Leader>odo', '<Cmd>LazyDockerToggle<CR>', { silent = true, desc = 'open/close lazydocker' })
+map('n', '<Leader>oi', '<Cmd>IPythonToggle<CR>', { silent = true, desc = 'open/close ipython' })
+map('n', '<Leader>odj', '<Cmd>DjangoShellPlusToggle<CR>', { silent = true, desc = 'open/close django shell_plus' })
+map(
+  'n',
+  '<Leader>hc',
+  '<Cmd>GitHistoryToggle<CR>',
+  { silent = true, desc = 'show 5 last commit to help you write your commit message' }
+)
+
+map('t', '<Esc>', [[<C-\><C-n>]], { silent = true })
+
+for i = 1, 9 do
+  map(
+    { 'n', 't' },
     string.format('<M-%d>', i),
-    cmd(string.format('%dToggleTerm dir=git_dir direction=tab', i)),
-    opts(silent, string.format('open/close terminal %d in a new tab', i)),
-  }
-
-  tmap(keymap)
-  nmap(keymap)
+    string.format('<Cmd>%dToggleTerm dir=git_dir direction=tab<CR>', i),
+    { silent = true, desc = string.format('open/close terminal %d in a new tab', i) }
+  )
 end
-
-nmap({
-  '<M-0>',
-  cmd('ToggleTermToggleAll'),
-  opts(silent, 'toggle all terminals at once'),
-})
-
-tmap({
-  '<M-0>',
-  cmd('ToggleTermToggleAll'),
-  opts(silent, 'toggle all terminals at once'),
-})
+map({ 'n', 't' }, '<M-0>', '<Cmd>ToggleTermToggleAll<CR>', { silent = true, desc = 'toggle all terminals at once' })
