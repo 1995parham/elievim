@@ -51,12 +51,12 @@ vim.api.nvim_create_autocmd('LspAttach', {
       local hl_group = vim.api.nvim_create_augroup('lsp_document_highlight_' .. bufnr, { clear = true })
       vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
         group = hl_group,
-        buffer = bufnr,
+        buf = bufnr,
         callback = vim.lsp.buf.document_highlight,
       })
       vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
         group = hl_group,
-        buffer = bufnr,
+        buf = bufnr,
         callback = vim.lsp.buf.clear_references,
       })
     end
