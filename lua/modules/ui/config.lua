@@ -264,14 +264,6 @@ function config.lualine()
   })
 end
 
-function config.nvim_tree()
-  require('nvim-tree').setup({
-    disable_netrw = false,
-    hijack_cursor = true,
-    hijack_netrw = true,
-  })
-end
-
 function config.tterm()
   vim.env.GIT_EDITOR = 'nvr -cc split --remote-wait'
 

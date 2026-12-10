@@ -85,13 +85,6 @@ return {
     config = conf.lint,
   },
 
-  -- LSP progress notifications
-  {
-    'j-hui/fidget.nvim',
-    event = 'LspAttach',
-    config = conf.progress,
-  },
-
   --  Performant, batteries-included completion plugin for Neovim
   {
     'saghen/blink.cmp',

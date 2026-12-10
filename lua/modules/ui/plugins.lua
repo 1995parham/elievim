@@ -15,13 +15,6 @@ return {
   },
 
   {
-    'nvim-tree/nvim-tree.lua',
-    cmd = 'NvimTreeToggle',
-    config = conf.nvim_tree,
-    dependencies = 'nvim-tree/nvim-web-devicons',
-  },
-
-  {
     'nvim-lualine/lualine.nvim',
     dependencies = { 'nvim-tree/nvim-web-devicons' },
     config = conf.lualine,

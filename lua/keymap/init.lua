@@ -24,8 +24,8 @@ map('n', '<Leader>n', '<Cmd>DashboardNewFile<CR>', { silent = true, desc = 'new 
 map('n', '<Leader>ss', '<Cmd>SessionSave<CR>', { silent = true, desc = 'save session' })
 map('n', '<Leader>sl', '<Cmd>SessionLoad<CR>', { silent = true, desc = 'load session' })
 
--- nvim-tree
-map('n', '<Leader>pff', '<Cmd>NvimTreeToggle<CR>', { silent = true, desc = 'file tree' })
+-- built-in directory browser (`:h dir`) on the working directory
+map('n', '<Leader>pff', '<Cmd>edit .<CR>', { silent = true, desc = 'browse working directory' })
 
 -- fzf-lua
 map('n', '<Leader>man', '<Cmd>FzfLua manpages<CR>', { silent = true, desc = 'man pages' })
