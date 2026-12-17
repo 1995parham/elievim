@@ -50,7 +50,12 @@ local specs = { { import = 'keymap.plugins' } }
 for _, f in ipairs(vim.api.nvim_get_runtime_file('lua/modules/*/plugins.lua', true)) do
   specs[#specs + 1] = { import = f:match('lua/(.+)%.lua$'):gsub('/', '.') }
 end
-require('lazy').setup(specs)
+require('lazy').setup(specs, {
+  -- plugins are fetched over ssh, and ssh shares one connection per host
+  -- (ControlMaster) so one Touch ID covers them all; GitHub refuses more than
+  -- about 10 sessions on one connection, so keep the parallel fetches below that
+  concurrency = 8,
+})
 
 require('commands')
 require('keymap')
