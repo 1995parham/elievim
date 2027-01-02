@@ -1,228 +1,125 @@
-<h1 align="center">The Way of Life</h1>
-
-<h6 align="center">Your editor, your rules</h6>
+# elievim
 
 <p align="center">
-  <img src="https://github.com/elaheh-dastan.png" alt="Elaheh"><br>
-  <img src="https://img.shields.io/github/actions/workflow/status/1995parham/elievim/ci.yml?label=ci&logo=github&style=for-the-badge&branch=main" alt="GitHub Workflow Status">
-  <img alt="GitHub" src="https://img.shields.io/github/license/1995parham/elievim?logo=gnu&style=for-the-badge">
+<img alt="elievim: your editor, your rules. Two pandas sit close together at a desk with a big screen, and one of them holds a letter with a heart." src=".github/assets/banner.webp" width="100%">
 </p>
 
-# Introduction
+[![ci](https://img.shields.io/github/actions/workflow/status/1995parham/elievim/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=ci)](https://github.com/1995parham/elievim/actions/workflows/ci.yml)
+[![Neovim 0.13 or newer](https://img.shields.io/badge/neovim-0.13%2B-57A143?style=flat-square&logo=neovim&logoColor=white)](https://neovim.io)
+[![License: MIT](https://img.shields.io/badge/license-MIT-F472B6?style=flat-square)](LICENSE)
 
-Neovim is a modern and powerful text editor that is fully compatible with Vim and supports Lua plugins,
-LSP client, and remote plugins. It is a project that seeks to aggressively refactor Vim in order to simplify maintenance,
-enable advanced UIs, and maximize extensibility.
-You can learn more about Neovim from its [official website](https://neovim.io/),
-its [GitHub repository](https://github.com/neovim/neovim), or its [releases page](https://github.com/neovim/neovim/releases).
+Elievim is the [Neovim](https://neovim.io) configuration that I use every day, mostly for Go, Python, Rust, TypeScript and the files around them. _Ellie_ is a pet form of Elahe, and it comes from [Elahe Dastan](https://github.com/elaheh-dastan).
 
-## Structure
+- 🧠 **Language servers install themselves.** [Mason](https://github.com/mason-org/mason.nvim) gets the servers, formatters and linters for the languages you have.
+- 💾 **Files are formatted when you save.**
+- 🔎 **Find anything** with [fzf-lua](https://github.com/ibhagwan/fzf-lua): files, text, symbols, man pages.
+- 🌿 **Git in the editor**: changes beside the lines, blame, diffs and history.
+- 🖥️ **A terminal one key away**, also for lazydocker and IPython.
+- 🎨 **Warm colours** from [naz](https://github.com/1995parham/naz.vim).
+- 🐼 **A panda that walks over your code.** Press <kbd>Space</kbd> <kbd>d</kbd> <kbd>d</kbd>.
+
+## Install
+
+You need Neovim 0.13 or newer, git, [fzf](https://github.com/junegunn/fzf), and a [Nerd Font](https://www.nerdfonts.com) for the icons. Node.js, Python and the [tree-sitter CLI](https://github.com/tree-sitter/tree-sitter/tree/master/crates/cli) are optional. Without them some servers and the better colours are off, and elievim tells you which.
+
+**1. Move your own configuration away**, if you have one:
+
+```bash
+mv ~/.config/nvim ~/.config/nvim.backup
+mv ~/.local/share/nvim ~/.local/share/nvim.backup
+```
+
+**2. Get elievim and start it.** The first start installs the plugins.
+
+```bash
+git clone https://github.com/1995parham/elievim ~/.config/nvim
+nvim
+```
+
+> [!TIP]
+> To try it beside your own configuration, clone it to `~/.config/elievim` and start it with `NVIM_APPNAME=elievim nvim`. Your files stay as they are.
+
+## Keys
+
+The leader key is <kbd>Space</kbd>. Press it and wait a moment: [which-key](https://github.com/folke/which-key.nvim) shows what you can press next.
+
+| Keys | What they do |
+| --- | --- |
+| `Space` `s` `f` | find a file |
+| `Space` `f` `a` | find text in all files |
+| `Space` `b` `b` | choose an open file |
+| `Space` `o` `t` | open or close the terminal |
+| `g` `d` | go to the definition |
+| `g` `r` `r` | show where it is used |
+| `K` | show the documentation |
+| `Space` `r` `n` | rename |
+| `Space` `c` `a` | code actions, such as filling a Go struct |
+| `]` `c` and `[` `c` | next and previous git change |
+| `Space` `h` `p` | show a git change |
+| `g` `c` `c` | comment a line, or `g` `c` for a selection |
+
+The rest are in [`lua/keymap/init.lua`](lua/keymap/init.lua) and [`lua/modules/lsp/on-attach.lua`](lua/modules/lsp/on-attach.lua). Useful commands are `:OverseerRun` to run a task in the background, `:GoDoc`, `:RuntimeStatus` and `:checkhealth vim.lsp`.
+
+> [!NOTE]
+> [hardtime.nvim](https://github.com/m4xshen/hardtime.nvim) is on. It stops you when you repeat keys such as `j` many times, so that you learn faster ways. `:Hardtime disable` turns it off.
+
+## Make it yours
 
 ```text
-├── init.lua
-├── 📂 lua
-│   ├── 📂 core                    heart of elievim
-│   │   ├── init.lua               bootstrap and lazy.nvim setup
-│   │   ├── neovide.lua            neovide-specific configuration
-│   │   ├── options.lua            vim options that differ from the defaults
-│   │   └── runtime.lua            checks for node, python and tree-sitter
-│   │
-│   ├── 📂 keymap
-│   │   ├── init.lua               key mappings
-│   │   └── plugins.lua
-│   │
-│   ├── 📂 commands
-│   │   ├── init.lua
-│   │   └── go.lua
-│   │
-│   └── 📂 modules
-│       ├── 📂 lang
-│       │   ├── config.lua
-│       │   └── plugins.lua
-│       ├── 📂 lsp
-│       │   ├── config.lua
-│       │   └── plugins.lua
-│       ├── 📂 tools
-│       │   ├── config.lua
-│       │   └── plugins.lua
-│       └── 📂 ui
-│           ├── config.lua
-│           └── plugins.lua
-├── 📂 after/ftdetect             filetype detection (vim.filetype.add)
-└── 📂 snippets                   snippets
-    ├── all.lua
-    ├── go.lua
-    ├── justfile.lua
-    ├── lua.json
-    ├── package.json
-    └── sh.lua
-
+init.lua
+lua/
+├── core/       start, options, and the check for Node.js, Python and tree-sitter
+├── keymap/     the keys
+├── commands/   your own commands, such as :GoDoc
+└── modules/
+    ├── lang/   Tree-sitter and file types
+    ├── lsp/    language servers, completion, formatting, linting
+    ├── tools/  search, git, tasks
+    └── ui/     theme, dashboard, status line, terminal
+after/ftdetect/ file types that Neovim doesn't know
+snippets/       snippets for Go, Lua, shell and just
 ```
 
-## Nomenclature
-
-_Ellie_ is a pet form of _Elahe_ coming from [Elahe Dastan](https://github.com/elahe-dastan/).
-
-## How to Install?
-
-You need to remove your old configuration and then install `elievim` using:
-
-```bash
-rm -Rf ~/.config/nvim
-rm -Rf ~/.local/share/nvim
-rm -Rf ~/.cache/nvim
-
-git clone https://github.com/1995parham/elievim
-```
-
-## How to register plugins?
-
-When you have a new module in the `modules` folder, you can register plugins as follows in the `plugins.lua`:
+**Add a plugin** in the `plugins.lua` of the module it belongs to. Each one is a list for [lazy.nvim](https://lazy.folke.io/spec):
 
 ```lua
-local conf = require('modules.ui.config')
-
-return {
-    {'1995parham/naz.vim', config = conf.naz},
-    {'plugin github repo name'},
-}
+{
+  'chentoast/marks.nvim',
+  event = 'VeryLazy',
+  opts = {},
+},
 ```
 
-## What is `config`?
+Longer settings go in the `config.lua` beside it. A new folder in `modules` with a `plugins.lua` is found by itself.
 
-This is a keyword of [lazy.nvim](https://github.com/folke/lazy.nvim),
-and you need to check its document.
-If a plugin has many configs you can create other file in
-`modules/your-folder-name/config.lua` and avoid making the `plugins.lua` file too long.
+**Add a language server** in two places: its Mason package in [`mason-packages.lua`](lua/modules/lsp/mason-packages.lua), and its settings, if it needs any, in [`servers.lua`](lua/modules/lsp/servers.lua).
 
-```lua
-return {
-    -- modules/completion/plugins.lua
-    {
-      'neovim/nvim-lspconfig',
-      -- used filetype to lazy load lsp
-      -- config your language filetype in here
-      ft = { 'lua','rust','c','cpp'},
-      config = conf.nvim_lsp,
-    },
-
-    -- modules/tools/plugins.lua
-    {
-      'nvim-telescope/telescope.nvim',
-      -- use command to lazy load.
-      cmd = 'Telescope',
-      config = conf.telescope,
-      dependencies = {
-        { 'nvim-lua/popup.nvim' },
-        { 'nvim-lua/plenary.nvim' },
-        { 'nvim-telescope/telescope-fzy-native.nvim' },
-      }
-    },
-}
-```
-
-## How to config key mapping?
-
-Key mappings are in `keymap/init.lua` and use `vim.keymap.set` directly. It is non-recursive by default, so `noremap` is not necessary.
+**Add a key** in [`lua/keymap/init.lua`](lua/keymap/init.lua):
 
 ```lua
-local map = vim.keymap.set
-
 map('n', '<Leader>n', '<Cmd>DashboardNewFile<CR>', { silent = true, desc = 'new file' })
-map({ 'n', 't' }, '<M-0>', '<Cmd>ToggleTermToggleAll<CR>', { desc = 'toggle all terminals at once' })
 ```
 
-LSP mappings are buffer-local and are in `modules/lsp/on-attach.lua`. Neovim already maps `K`, `grn`, `gra`, `grr`, `gri`, `grt`, `grx` and `gO` (see `:h lsp-defaults`), so map only the keys that differ. Use `:lsp restart` and `:checkhealth vim.lsp` to restart and inspect the language servers.
+<details>
+<summary><b>Faster key repeat</b></summary>
 
-Use `:h vim.keymap.set` to know more about.
+<br>
 
-## LSP Tools Requirements
-
-To utilize Language Servers, you'll typically need the following commands:
+On macOS, then log out and in again:
 
 ```bash
-- luarocks
-- npm / node
-- pip / python
-```
-
-### Configuration
-
-Language servers are configured in `lua/modules/lsp/config.lua` based on
-[`nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig/blob/master/doc/server_configurations.md).
-
-- Install Language Servers: Use [`mason.nvim`](https://github.com/williamboman/mason.nvim) to install
-  the language servers you need.
-- Automatic Configuration (Recommended): Most language servers will be automatically configured
-  by [`mason-lspconfig.nvim`](https://github.com/williamboman/mason-lspconfig.nvim).
-- Manual Configuration (Optional): If a server isn't automatically configured, or you prefer manual setup,
-  add configurations to `lua/modules/lsp/config.lua`.
-
-```lua
-['taplo'] = function()
-  require('lspconfig').taplo.setup({})
-end,
-```
-
-If you use this approach, make sure you don't also manually set up servers
-directly via `lspconfig` as this will cause servers to be set up more than
-once.
-
-## Tips
-
-### Improve key repeat
-
-```bash
-# macOS (needs a restart)
 defaults write NSGlobalDomain KeyRepeat -int 1
 defaults write NSGlobalDomain InitialKeyRepeat -int 10
+```
 
-# Linux (X11)
+On Linux with X11:
+
+```bash
 xset r rate 210 40
 ```
 
-## Links
+</details>
 
-- <https://github.com/neovim/nvim-lspconfig/blob/master/doc/server_configurations.md>
-- <https://github.com/neovim/nvim-lspconfig/wiki>
-- <https://github.com/williamboman/mason.nvim/tree/main/lua/mason-registry>
-- <https://github.com/jose-elias-alvarez/null-ls.nvim/blob/main/doc/MAIN.md>
-- <https://neovim.io/doc/user/>
-- <https://github.com/ray-x/go.nvim>
+## License
 
-## Languages
-
-This document outlines useful features of my development configuration
-specifically designed for Python and Go projects.
-
-### General
-
-- Need to **comment out** a section of code while in virtual mode? This configuration offers a handy shortcut!
-  Simply use the key combination `gc` while your selection is active.
-  This will efficiently comment out all the lines within your chosen block.
-
-- I am using [`oversser.nvim`](https://github.com/stevearc/overseer.nvim) to run commands in the background,
-  these commands includes `npm run dev`, `npm start`, `just start`, etc.
-
-- This configuration leverages the power of [`oversser.nvim`](https://github.com/stevearc/overseer.nvim) to seamlessly
-  run background commands directly within Neovim. This eliminates the need to switch windows or terminals,
-  keeping you focused on your coding flow.
-  Overseer allows you to execute common development commands like `npm run dev`, `npm start`, and `just start`
-  in the background. This means you can initiate development servers, linters, or other long-running processes
-  without interrupting your work in Neovim.
-  Activate Overseer with a simple keyboard shortcut: `spc + r + r`.
-  This brings up the Overseer interface where you can choose the command you want to run in the background.
-  Overseer takes care of the execution, freeing you to focus on your code.
-
-### Golang
-
-- I love the `FillStruct` feature included in this configuration!
-  Here's how it works:
-
-  1. Place your cursor inside a struct definition.
-  2. Trigger the code actions menu using `spc + c + a` (or your preferred shortcut).
-  3. Look for the Fill Struct action and select it.
-
-  Voilà! Your struct will be populated with empty fields, ready for you to customize.
-  The implementation details for this feature can be found in the `reftool.lua` file of the go.nvim plugin:
-  <https://github.com/ray-x/go.nvim/blob/master/lua/go/reftool.lua>.
+[MIT](LICENSE). The illustration in the banner was made with an image model.
